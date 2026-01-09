@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legacy of Justice: A Tribute to Our Father</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=Open+Sans:wght@300;400;600&display=swap">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #0a192f;
+            color: #e6f1ff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .serif-font {
+            font-family: 'Crimson Text', serif;
+        }
+        
+        /* Header & Navigation */
+        header {
+            position: fixed;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(10, 25, 47, 0.9);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #64ffda;
+            letter-spacing: 1px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav li {
+            margin-left: 2rem;
+        }
+        
+        nav a {
+            color: #e6f1ff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+        
+        nav a:hover {
+            color: #64ffda;
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: #64ffda;
+            transition: width 0.3s;
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 2rem;
+            position: relative;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #64ffda;
+            text-shadow: 0 0 10px rgba(100, 255, 218, 0.3);
+        }
+        
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            max-width: 800px;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #64ffda;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);}
+            40% {transform: translateX(-50%) translateY(-10px);}
+            60% {transform: translateX(-50%) translateY(-5px);}
+        }
+        
+        /* Sections */
+        section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: #64ffda;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 3px;
+            background-color: #64ffda;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* Journey Section */
+        .journey-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-top: 3rem;
+        }
+        
+        .journey-text {
+            flex: 1;
+            min-width: 300px;
+            padding-right: 3rem;
+        }
+        
+        .journey-text p {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .journey-visual {
+            flex: 1;
+            min-width: 300px;
+            height: 400px;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        #lawBookCanvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 4rem auto;
+        }
+        
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: #64ffda;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+            margin: 2rem 0;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+        
+        .timeline-content {
+            padding: 20px;
+            background-color: rgba(100, 255, 218, 0.1);
+            border-radius: 10px;
+            border-left: 3px solid #64ffda;
+        }
+        
+        .timeline-year {
+            font-weight: 700;
+            color: #64ffda;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Tribute Section */
+        .tribute-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .tribute-card {
+            background-color: rgba(100, 255, 218, 0.05);
+            border-radius: 10px;
+            padding: 2rem;
+            flex: 1;
+            min-width: 300px;
+            max-width: 350px;
+            border-top: 3px solid #64ffda;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .tribute-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(100, 255, 218, 0.2);
+        }
+        
+        .child-name {
+            font-size: 1.5rem;
+            color: #64ffda;
+            margin-bottom: 1rem;
+        }
+        
+        .message {
+            font-style: italic;
+            line-height: 1.8;
+        }
+        
+        /* Gallery Section */
+        .gallery-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        
+        .gallery-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(100, 255, 218, 0.3);
+        }
+        
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .gallery-item:hover .gallery-image {
+            transform: scale(1.05);
+        }
+        
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(10, 25, 47, 0.9));
+            padding: 1.5rem;
+            color: white;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+        
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+        }
+        
+        .gallery-instructions {
+            background-color: rgba(100, 255, 218, 0.1);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border-left: 3px solid #64ffda;
+        }
+        
+        .code-block {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+        
+        /* Achievements */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .achievement-card {
+            background-color: rgba(100, 255, 218, 0.05);
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .achievement-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .achievement-icon {
+            font-size: 3rem;
+            color: #64ffda;
+            margin-bottom: 1rem;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(100, 255, 218, 0.2);
+        }
+        
+        .quote {
+            font-size: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            font-style: italic;
+            color: #64ffda;
+        }
+        
+        .signature {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.2rem;
+            margin-top: 2rem;
+        }
+        
+        /* Lightbox Modal */
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 25, 47, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        
+        .lightbox-image {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(100, 255, 218, 0.2);
+        }
+        
+        .lightbox-caption {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            color: #64ffda;
+        }
+        
+        .close-lightbox {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: #64ffda;
+            font-size: 2rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem;
+                flex-direction: column;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+            }
+            
+            nav li {
+                margin: 0 0.5rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            section {
+                padding: 4rem 1rem;
+            }
+            
+            .journey-container {
+                flex-direction: column;
+            }
+            
+            .journey-text {
+                padding-right: 0;
+                margin-bottom: 2rem;
+            }
+            
+            .timeline::after {
+                left: 31px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+            
+            .gallery-container {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .gallery-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo serif-font">Legacy of Justice</div>
+        <nav>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#journey">Journey</a></li>
+                <li><a href="#timeline">Timeline</a></li>
+                <li><a href="#tribute">Our Tribute</a></li>
+                <li><a href="#achievements">Achievements</a></li>
+                <li><a href="#gallery">Gallery</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-bg" id="heroCanvas"></div>
+        <h1 class="serif-font">From Poverty to Presidency</h1>
+        <p class="hero-subtitle">A tribute to our father, whose relentless pursuit of justice and equality has inspired not only his children but an entire generation of legal professionals.</p>
+        <div class="scroll-indicator">SCROLL TO EXPLORE</div>
+    </section>
+
+    <!-- Journey Section -->
+    <section id="journey">
+        <h2 class="section-title serif-font">The Journey</h2>
+        <div class="journey-container">
+            <div class="journey-text">
+                <p>Born into humble beginnings, our father faced challenges that would have discouraged many. Yet, with unwavering determination and an unshakeable belief in justice, he pursued a legal education against all odds.</p>
+                <p>Through years of tireless work, he built a reputation as a formidable advocate for the underrepresented, combining sharp legal acumen with deep empathy for those he served.</p>
+                <p>Today, as President of both the Black Lawyer Association and the Law Society, he stands as a testament to what can be achieved through resilience, integrity, and an unwavering commitment to equality before the law.</p>
+                <p>His journey from poverty to leadership is not just a personal triumph, but a beacon of hope for countless aspiring lawyers who see in him what is possible.</p>
+            </div>
+            <div class="journey-visual">
+                <div id="lawBookCanvas"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline -->
+    <section id="timeline">
+        <h2 class="section-title serif-font">Milestones</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-year">2001-2002</div>
+                    <p>Graduated law school with honors while working multiple jobs to support his family.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-year">2004</div>
+                    <p>Founded his own law practice with a focus on civil rights and community advocacy.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-year">2011</div>
+                    <p>Elected to the board of the Black Lawyer Association, beginning his leadership journey.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-year">2023</div>
+                    <p>Appointed as President of the Black Lawyer Association, championing diversity in the legal profession.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-year">2025</div>
+                    <p>Elected President of the Law Society, becoming the first person to hold both prestigious positions simultaneously.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tribute from Children -->
+    <section id="tribute">
+        <h2 class="section-title serif-font">Our Tribute</h2>
+        <div class="tribute-container">
+            <div class="tribute-card">
+                <h3 class="child-name">Your Love</h3>
+                <p class="message">"To the greatest love, husband, father, brother, friend and a leader the world had to offer. You are nothing short of amazing, considerate, provider, most strongest yet so gentle, touch yet so fragile. I thank God for the man you are, the wisdom He blessed you with. My wish for you today is for good health, more wisdom, more love and most of all, strength to go after every wish and to carry us all. Happy birthday my love. I will always love you."</p>
+            </div>
+            <div class="tribute-card">
+                <h3 class="child-name">The Eldest</h3>
+                <p class="message">"Pa,I made this to combine my love for you and my love for IT which youve helped nurture, you taught me that true strength lies in compassion and integrity. Watching you fight for justice while never losing your humility has shaped the person I am today. You are my hero in every sense of the word.,I love the man you are and i love the men youre raising us to be.Happy Birthday"</p>
+            </div>
+            <div class="tribute-card">
+                <h3 class="child-name">The Middle Child</h3>
+                <p class="message">"Daddy, you're the best man I've ever met, you're hard working and loving, you've always found a way to be involved in my dreams and I'll never forget that, you've given us so much and fought for us every single day, and gratitude by word isn't enough to express how much we love and appreciate you. Have a happy birthday daddy, I love you."</p>
+            </div>
+            <div class="tribute-card">
+                <h3 class="child-name">The Youngest</h3>
+                <p class="message">"Daddy, words could not describe how greatful we are to have you as a father. You have sacrificed a lot for us and continue to fight for us everyday. Watching yu work so hard has motivated me to become better version of myself. You are an exceptional role model and the strongest man we know. I wish you a happy birthday, I love you.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Achievements -->
+    <section id="achievements">
+        <h2 class="section-title serif-font">Leadership & Honors</h2>
+        <div class="achievements-grid">
+            <div class="achievement-card">
+                <div class="achievement-icon">⚖️</div>
+                <h3>President, Law Society</h3>
+                <p>Leading the premier professional body for lawyers, setting standards for the entire legal profession.</p>
+            </div>
+            <div class="achievement-card">
+                <div class="achievement-icon">👨‍⚖️</div>
+                <h3>President, Black Lawyer Association</h3>
+                <p>Championing diversity and inclusion within the legal field, creating pathways for underrepresented lawyers.</p>
+            </div>
+            <div class="achievement-card">
+                <div class="achievement-icon">🏢</div>
+                <h3>Built his own private practice</h3>
+                <p>Built his own private practice as its sole proprietor, a brave man indeed.</p>
+            </div>
+            <div class="achievement-card">
+                <div class="achievement-icon">👨‍👩‍👧‍👦</div>
+                <h3>Created and provided for a wonderful family</h3>
+                <p>Together with his wife Arabia Mvundlela, he built a family full of love, respect and outstanding morals.</p>
+            </div>
+        </div>
+    </section>
+<!-- Gallery Section -->
+<section id="gallery" class="gallery-section">
+    <h2 class="section-title serif-font">Family Gallery</h2>
+    <div class="gallery-container" id="imageGallery">
+        <!-- Simple img tags for your local images -->
+        <!-- Replace "images/" with your actual folder path -->
+        <div class="gallery-item">
+            <img src="IMG-20251229-WA0023.jpg" style="width: 400px; height: 400px;" alt="Our father at work" class="gallery-image">
+            <div class="gallery-caption">
+                <h3>At Work</h3>
+                <p>Dedicated to justice</p>
+            </div>
+        </div>
+        <div class="gallery-item">
+            <img src="IMG-20251229-WA0019.jpg" alt="Family celebration" class="gallery-image">
+            <div class="gallery-caption">
+                <h3>Family Time</h3>
+                <p>Celebrating together</p>
+            </div>
+        </div>
+        
+        <div class="gallery-item">
+            <img src="IMG-20251229-WA0025.jpg" alt="Whole family together" class="gallery-image">
+            <div class="gallery-caption">
+                <h3>His Family</h3>
+                <p>The whole family</p>
+            </div>
+        </div>
+        <div class="gallery-item">
+            <img src="IMG-20251229-WA0024.jpg" style="width: 400px; height: 700px;" alt="Dad and Mom together" class="gallery-image">
+            <div class="gallery-caption">
+                <h3>Together</h3>
+                <p>With his loving wife</p>
+            </div>
+        </div>
+        <div class="gallery-item">
+            <img src="IMG-20251229-WA0026.jpg" style="height: 400px;" alt="With his children" class="gallery-image">
+            <div class="gallery-caption">
+                <h3>With His Children</h3>
+                <p>Proud father moment</p>
+            </div>
+        </div>
+        <!-- Add more images by copying the above pattern -->
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox-modal">
+        <button class="close-lightbox">&times;</button>
+        <div class="lightbox-content">
+            <img id="lightbox-image" class="lightbox-image" src="" alt="">
+            <div id="lightbox-caption" class="lightbox-caption"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p class="quote">"The measure of a society is found in how it treats its most vulnerable, and the role of law is to protect those who cannot protect themselves."</p>
+        <p class="signature">- A lifelong commitment to justice</p>
+        <p>With love and admiration from your beautiful wife and three children</p>
+        <p>© 2025 Legacy of Justice. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Three.js - Animated Background for Hero Section
+        function initHeroBackground() {
+            const container = document.getElementById('heroCanvas');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            // Create scene
+            const scene = new THREE.Scene();
+            
+            // Create camera
+            const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            camera.position.z = 5;
+            
+            // Create renderer
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(width, height);
+            renderer.setClearColor(0x0a192f, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Create floating geometric shapes (scales of justice themed)
+            const scalesGroup = new THREE.Group();
+            scene.add(scalesGroup);
+            
+            // Create left scale pan
+            const leftPanGeometry = new THREE.ConeGeometry(0.5, 0.3, 8);
+            const leftPanMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x64ffda,
+                shininess: 100 
+            });
+            const leftPan = new THREE.Mesh(leftPanGeometry, leftPanMaterial);
+            leftPan.position.x = -1.5;
+            leftPan.position.y = 1;
+            scalesGroup.add(leftPan);
+            
+            // Create right scale pan
+            const rightPan = leftPan.clone();
+            rightPan.position.x = 1.5;
+            scalesGroup.add(rightPan);
+            
+            // Create scale beam
+            const beamGeometry = new THREE.CylinderGeometry(0.05, 0.05, 3.5);
+            const beamMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x8892b0 
+            });
+            const beam = new THREE.Mesh(beamGeometry, beamMaterial);
+            beam.rotation.z = Math.PI / 2;
+            scalesGroup.add(beam);
+            
+            // Create scale stand
+            const standGeometry = new THREE.CylinderGeometry(0.1, 0.2, 2);
+            const standMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xccd6f6 
+            });
+            const stand = new THREE.Mesh(standGeometry, standMaterial);
+            stand.position.y = -1;
+            scalesGroup.add(stand);
+            
+            // Add floating particles (representing ideas/justice)
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 100;
+            const posArray = new Float32Array(particlesCount * 3);
+            
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.05,
+                color: 0x64ffda,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+            
+            // Add lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0x64ffda, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+            
+            // Add orbit controls
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.5;
+            
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // Rotate scales gently
+                scalesGroup.rotation.y += 0.005;
+                
+                // Move scale pans up and down (like real scales)
+                const time = Date.now() * 0.001;
+                leftPan.position.y = 1 + Math.sin(time * 2) * 0.2;
+                rightPan.position.y = 1 + Math.sin(time * 2 + Math.PI) * 0.2;
+                
+                // Rotate particles
+                particlesMesh.rotation.y += 0.001;
+                
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                const newWidth = container.clientWidth;
+                const newHeight = container.clientHeight;
+                
+                camera.aspect = newWidth / newHeight;
+                camera.updateProjectionMatrix();
+                
+                renderer.setSize(newWidth, newHeight);
+            });
+            
+            animate();
+        }
+        
+        // Three.js - Interactive Law Book
+        function initLawBook() {
+            const container = document.getElementById('lawBookCanvas');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            // Create scene
+            const scene = new THREE.Scene();
+            
+            // Create camera
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(0, 0, 5);
+            
+            // Create renderer
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(width, height);
+            renderer.setClearColor(0x0a192f, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Create a law book
+            const bookGroup = new THREE.Group();
+            scene.add(bookGroup);
+            
+            // Book cover
+            const coverGeometry = new THREE.BoxGeometry(3, 4, 0.5);
+            const coverMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x1a3a5f,
+                shininess: 30
+            });
+            const cover = new THREE.Mesh(coverGeometry, coverMaterial);
+            bookGroup.add(cover);
+            
+            // Book pages
+            const pagesGeometry = new THREE.BoxGeometry(2.9, 3.9, 0.6);
+            const pagesMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xf5f5f5,
+                shininess: 10
+            });
+            const pages = new THREE.Mesh(pagesGeometry, pagesMaterial);
+            pages.position.z = 0.1;
+            bookGroup.add(pages);
+            
+            // Scales of justice emblem on cover
+            const emblemGeometry = new THREE.CircleGeometry(0.8, 32);
+            const emblemMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x64ffda,
+                shininess: 100,
+                side: THREE.DoubleSide
+            });
+            const emblem = new THREE.Mesh(emblemGeometry, emblemMaterial);
+            emblem.position.set(0, 0, 0.26);
+            emblem.rotation.x = Math.PI / 2;
+            cover.add(emblem);
+            
+            // Add text to cover (simulated with shapes)
+            const titleGeometry = new THREE.PlaneGeometry(2, 0.3);
+            const titleMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xccd6f6,
+                side: THREE.DoubleSide
+            });
+            const title = new THREE.Mesh(titleGeometry, titleMaterial);
+            title.position.set(0, 1.2, 0.26);
+            cover.add(title);
+            
+            // Add lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0x64ffda, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+            
+            // Add point light for emphasis
+            const pointLight = new THREE.PointLight(0x64ffda, 0.5);
+            pointLight.position.set(2, 2, 2);
+            scene.add(pointLight);
+            
+            // Add orbit controls for interaction
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableZoom = true;
+            controls.enablePan = false;
+            controls.autoRotate = false;
+            controls.minDistance = 3;
+            controls.maxDistance = 10;
+            
+            // Variables for interactive rotation
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+            const windowHalfX = width / 2;
+            const windowHalfY = height / 2;
+            
+            // Mouse move event for interactive rotation
+            container.addEventListener('mousemove', function(event) {
+                mouseX = (event.clientX - container.getBoundingClientRect().left - windowHalfX) / 100;
+                mouseY = (event.clientY - container.getBoundingClientRect().top - windowHalfY) / 100;
+            });
+            
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // Smoothly follow mouse
+                targetX = mouseX * 0.5;
+                targetY = mouseY * 0.5;
+                
+                // Rotate book based on mouse position
+                bookGroup.rotation.y += (targetX - bookGroup.rotation.y) * 0.05;
+                bookGroup.rotation.x += (targetY - bookGroup.rotation.x) * 0.05;
+                
+                // Gentle floating motion
+                bookGroup.position.y = Math.sin(Date.now() * 0.001) * 0.1;
+                
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                const newWidth = container.clientWidth;
+                const newHeight = container.clientHeight;
+                
+                camera.aspect = newWidth / newHeight;
+                camera.updateProjectionMatrix();
+                
+                renderer.setSize(newWidth, newHeight);
+            });
+            
+            animate();
+        }
+        
+        // Gallery Lightbox Functionality
+        function initGallery() {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImage = document.getElementById('lightbox-image');
+            const lightboxCaption = document.getElementById('lightbox-caption');
+            const closeBtn = document.querySelector('.close-lightbox');
+            const galleryItems = document.querySelectorAll('.gallery-item');
+            
+            // Open lightbox when clicking on gallery items
+            galleryItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const img = this.querySelector('.gallery-image');
+                    const caption = this.querySelector('.gallery-caption');
+                    
+                    lightboxImage.src = img.src;
+                    lightboxImage.alt = img.alt;
+                    
+                    // Use the caption text if available
+                    if (caption) {
+                        const title = caption.querySelector('h3');
+                        const description = caption.querySelector('p');
+                        lightboxCaption.innerHTML = '';
+                        
+                        if (title) {
+                            lightboxCaption.innerHTML += `<h3>${title.textContent}</h3>`;
+                        }
+                        if (description) {
+                            lightboxCaption.innerHTML += `<p>${description.textContent}</p>`;
+                        }
+                    } else {
+                        lightboxCaption.textContent = img.alt;
+                    }
+                    
+                    lightbox.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+            
+            // Close lightbox
+            closeBtn.addEventListener('click', function() {
+                lightbox.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            });
+            
+            // Close lightbox when clicking outside the image
+            lightbox.addEventListener('click', function(e) {
+                if (e.target === lightbox) {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // Close lightbox with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && lightbox.style.display === 'flex') {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // Gallery item animation on scroll
+            const galleryObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            galleryItems.forEach(item => {
+                item.style.opacity = 0;
+                item.style.transform = 'translateY(30px)';
+                item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                galleryObserver.observe(item);
+            });
+        }
+        
+        // Initialize Three.js scenes when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initHeroBackground();
+            initLawBook();
+            initGallery();
+            
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('nav a').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    
+                    window.scrollTo({
+                        top: targetSection.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+            // Timeline animation on scroll
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateX(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            timelineItems.forEach(item => {
+                item.style.opacity = 0;
+                item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                
+                if (item.classList.contains('timeline-item') && 
+                    Array.from(timelineItems).indexOf(item) % 2 === 0) {
+                    item.style.transform = 'translateX(-50px)';
+                } else {
+                    item.style.transform = 'translateX(50px)';
+                }
+                
+                observer.observe(item);
+            });
+            
+            // Tribute cards animation
+            const tributeCards = document.querySelectorAll('.tribute-card');
+            
+            const cardObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            tributeCards.forEach(card => {
+                card.style.opacity = 0;
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                cardObserver.observe(card);
+            });
+            
+            // Achievement cards animation
+            const achievementCards = document.querySelectorAll('.achievement-card');
+            
+            const achievementObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'scale(1)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            achievementCards.forEach(card => {
+                card.style.opacity = 0;
+                card.style.transform = 'scale(0.9)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                achievementObserver.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
